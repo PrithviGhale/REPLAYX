@@ -1,12 +1,21 @@
-# The 0.4.0 release exception requires an explicit opt-in and exact approved bytes.
-# Later versions and all non-opt-in builds still require timestamped Authenticode.
+# Stable releases require timestamped Authenticode on the installer, the app
+# and the worker. Two one-time exceptions exist. Each needs an explicit opt-in
+# and accepts only the approved bytes of its one version:
+#   -AllowUnsigned040  REPLAYX 0.4.0
+#   -AllowUnsigned041  REPLAYX 0.4.1, the NVIDIA compatibility patch. The owner
+#                      approved it on December 3, 2026: no code-signing
+#                      identity was available without payment or enrollment.
+# Every other version, and every build without an opt-in, still requires
+# timestamped Authenticode. In-app updates always require the Tauri signature.
 function Assert-ReleaseAuthenticode {
     param(
         [Parameter(Mandatory)][string]$Path,
         [Parameter(Mandatory)][string]$Version,
         [Parameter(Mandatory)][ValidateSet('Installer','App','Worker')][string]$Role,
-        [switch]$AllowUnsigned040
+        [switch]$AllowUnsigned040,
+        [switch]$AllowUnsigned041
     )
+    if ($AllowUnsigned040 -and $AllowUnsigned041) { throw 'Choose at most one unsigned exception.' }
     $signature = Get-AuthenticodeSignature -LiteralPath $Path
     if ($AllowUnsigned040) {
         # The pinned unsigned 0.4.0 builds are the qualified fallback, the
@@ -28,6 +37,20 @@ function Assert-ReleaseAuthenticode {
         if ($Version -cne '0.4.0' -or $signature.Status -ne 'NotSigned' -or
             (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -cnotin $approved[$Role]) {
             throw "The unsigned exception only covers the approved 0.4.0 $Role bytes."
+        }
+        return
+    }
+    if ($AllowUnsigned041) {
+        # Exactly one build: the qualified 0.4.1 installer, plus the app (as
+        # packed, with Tauri's NSIS marker) and the worker that it installs.
+        $approved = @{
+            Installer = @('PENDING-0.4.1-INSTALLER')
+            App = @('PENDING-0.4.1-APP')
+            Worker = @('PENDING-0.4.1-WORKER')
+        }
+        if ($Version -cne '0.4.1' -or $signature.Status -ne 'NotSigned' -or
+            (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -cnotin $approved[$Role]) {
+            throw "The unsigned exception only covers the approved 0.4.1 $Role bytes."
         }
         return
     }
