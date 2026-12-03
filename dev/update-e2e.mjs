@@ -16,6 +16,11 @@
 // Needs the update signing key (to sign the dummy payload):
 //   %USERPROFILE%\.replayx-signing\replayx-updater.key and password.txt
 // usage: node dev/update-e2e.mjs        (close REPLAYX first: one copy at a time)
+//        node dev/update-e2e.mjs --background
+//          starts the app hidden in the tray (no window, no focus change) and
+//          with the status overlay off, so it can run while you use the PC.
+//          A running "REPLAYX Dev" build (identifier io.replayx.dev) is allowed:
+//          it is a separate app with its own data and single-instance lock.
 import { spawn, spawnSync, execSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -29,7 +34,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const results = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`); };
 
-if (execSync('tasklist /FI "IMAGENAME eq replayx.exe" /NH', { encoding: 'utf8' }).includes('replayx.exe')) {
+const background = process.argv.includes('--background');
+// Running copies of REPLAYX other than separately identified "REPLAYX Dev" builds.
+const conflicting = () => execSync(`powershell -NoProfile -Command "Get-Process replayx -ErrorAction SilentlyContinue | Where-Object { $_.MainModule.FileVersionInfo.ProductName -ne 'REPLAYX Dev' } | ForEach-Object { $_.Id }"`, { encoding: 'utf8' }).split(/\s+/).filter(Boolean);
+const runningBefore = new Set(conflicting());
+if (runningBefore.size) {
   console.log('REPLAYX is running. Quit it first (tray icon, Quit): only one copy can run.'); process.exit(2);
 }
 
@@ -38,7 +47,8 @@ fs.mkdirSync(path.join(root, 'test-output'), { recursive: true });
 const work = fs.mkdtempSync(path.join(root, 'test-output', 'update-e2e-'));
 const dataDir = path.join(work, 'data');
 fs.mkdirSync(dataDir, { recursive: true });
-fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify({ tour_done: true, tray_hint_shown: true, output_dir: path.join(work, 'clips') }));
+fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify({ tour_done: true, tray_hint_shown: true, output_dir: path.join(work, 'clips'),
+  ...(background ? { overlay: { enabled: false }, capture_notices: false } : {}) }));
 const current = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
 const bump = v => v.replace(/(\d+)$/, n => String(Number(n) + 1));
 const lower = v => v.replace(/(\d+)$/, n => String(Math.max(0, Number(n) - 1)));
@@ -113,7 +123,7 @@ const port = server.address().port;
 // ---------------------------------------------------------------- the app
 const cdp = 9560 + Math.floor(Math.random() * 30);
 const log = fs.createWriteStream(path.join(work, 'tauri-dev.log'));
-const app = spawn(process.execPath, [path.join(root, 'node_modules/@tauri-apps/cli/tauri.js'), 'dev'], {
+const app = spawn(process.execPath, [path.join(root, 'node_modules/@tauri-apps/cli/tauri.js'), 'dev', ...(background ? ['--', '--', '--background'] : [])], {
   cwd: root, stdio: ['ignore', 'pipe', 'pipe'],
   env: { ...process.env, REPLAYX_DATA_DIR: dataDir, REPLAYX_UPDATE_TEST_ENDPOINT: `http://127.0.0.1:${port}/latest.json`, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${cdp} --remote-debugging-address=127.0.0.1` },
 });
@@ -257,7 +267,7 @@ use('newer'); const dl = hits.payload; await invoke('check_update');
 s = await until('automatic download', x => x.stage === 'ready' || x.stage === 'failed', 20000);
 check('Auto update mode downloads and verifies without a click', s.stage === 'ready' && hits.payload - dl === 1);
 await sleep(1500); s = await status();
-check('Auto update never installs from a development build', s.stage === 'ready' && execSync('tasklist /FI "IMAGENAME eq replayx.exe" /NH', { encoding: 'utf8' }).includes('replayx.exe'));
+check('Auto update never installs from a development build', s.stage === 'ready' && appExit === null && conflicting().length > 0);
 await invoke('update_configure', { settings: { auto_check: true, interval_hours: 6, auto_download: false, auto_install: false, notify: true, idle_minutes: 5 } });
 
 // 9. Offline.
