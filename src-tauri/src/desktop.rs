@@ -61,7 +61,8 @@ struct AppState {
     playtime: Arc<Mutex<crate::playtime::Tracker>>,
     /// Executables seen per game (their icons are the game artwork).
     games_seen: Arc<Mutex<crate::game_art::Registry>>,
-    /// Native notices (game detected, capture events); excluded from capture.
+    /// Native notices (game detected, capture events); capturable unless
+    /// the overlay settings hide REPLAYX overlays from capture.
     notices: crate::overlay::Overlay,
     /// Crosshair Studio's on-screen crosshair (a native window; none while off).
     crosshair: Arc<crate::crosshair_overlay::CrosshairRuntime>,
@@ -1799,6 +1800,7 @@ pub fn run() {
                     // "Game detected" notice, from the same detector that files
                     // clips (sampled by the engine without its lock).
                     let settings = state.engine.settings();
+                    notices.set_hide_from_capture(settings.overlay.hide_from_capture);
                     // "Recording started" once video is really being written.
                     let recording_live = status.recording
                         && status.state == "Recording"
@@ -1855,7 +1857,7 @@ pub fn run() {
                         }
                         if game != last_game.as_deref() {
                             // A new window in front may have come up on top.
-                            state.crosshair.overlay.raise();
+                            state.crosshair.overlay.raise_if_covered();
                             if let (Some(g), Some((_, path, _))) =
                                 (game, game.and(crate::games::foreground_process()))
                             {
@@ -1873,7 +1875,7 @@ pub fn run() {
                             ),
                             position: settings.overlay.position.clone(),
                             opacity: settings.overlay.opacity,
-                            capturable: false,
+                            capturable: !settings.overlay.hide_from_capture,
                         })
                         .filter(|f| !f.tiles.is_empty());
                     if frame != overlay_frame || frame.is_some() {

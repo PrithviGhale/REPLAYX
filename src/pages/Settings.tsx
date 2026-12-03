@@ -248,6 +248,10 @@ function OverlayCard() {
             description="A red dot, shown only while a recording is being written." />
           <Toggle label="Recording timer" checked={o.show_timer} disabled={active || !o.enabled || !o.show_recording} onChange={v => set({ show_timer: v })}
             description="How long the recording has been running, next to the red dot." />
+          <Toggle label="Hide from screen capture" checked={o.hide_from_capture} disabled={active} onChange={v => set({ hide_from_capture: v })}
+            description={o.hide_from_capture
+              ? 'The icons and REPLAYX notifications stay out of clips, streams and screen sharing. NVIDIA treats windows hidden from capture as protected content, so it turns its overlay, Instant Replay and recording off while one is on screen.'
+              : 'The icons and REPLAYX notifications are part of your screen, so clips, streams and screen sharing show them. Turning this on hides them, but NVIDIA then stops its overlay and capture while one is on screen.'} />
         </div>
       </div>
     </Card>

@@ -7,11 +7,13 @@
 //! (signed-distance shapes, anti-aliased at any DPI) into a per-pixel-alpha
 //! layered window, repainted only when what it shows changes.
 //!
-//! It is excluded from capture (`WDA_EXCLUDEFROMCAPTURE`), so it is visible on
-//! screen while recording but never appears in clips; `replayx-cli
-//! overlay-test` checks that on real Desktop Duplication frames. Like any
-//! desktop window it shows over windowed and borderless games, not over
-//! exclusive full-screen ones.
+//! By default it is an ordinary window that screen capture sees. With
+//! `hide_from_capture` it is excluded (`WDA_EXCLUDEFROMCAPTURE`): on screen
+//! but in no clip or stream (`replayx-cli overlay-test` checks that on real
+//! Desktop Duplication frames). NVIDIA treats an excluded window as
+//! protected content and turns its own capture and overlay off meanwhile,
+//! hence the default. Like any desktop window it shows over windowed and
+//! borderless games, not over exclusive full-screen ones.
 use crate::{engine::Status, model::Settings};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -36,6 +38,12 @@ pub struct OverlaySettings {
     pub show_recording: bool,
     /// Recording time next to the dot.
     pub show_timer: bool,
+    /// Keep the status icons and REPLAYX's notifications out of every
+    /// screen capture (REPLAYX's clips, Discord, OBS). Off by default:
+    /// NVIDIA treats a window excluded from capture as protected content
+    /// and turns its overlay, Instant Replay and recording off while one
+    /// is on screen.
+    pub hide_from_capture: bool,
 }
 impl Default for OverlaySettings {
     fn default() -> Self {
@@ -47,6 +55,7 @@ impl Default for OverlaySettings {
             show_mic: true,
             show_recording: true,
             show_timer: false,
+            hide_from_capture: false,
         }
     }
 }
@@ -679,8 +688,11 @@ fn run(rx: mpsc::Receiver<Option<Frame>>) {
                             );
                             shown = Some((frame, area, dpi));
                             last_raise = Instant::now();
-                        } else if last_raise.elapsed() > Duration::from_secs(3) {
-                            // Stay above a window that raised itself.
+                        } else if last_raise.elapsed() > Duration::from_secs(3)
+                            && crate::crosshair_overlay::covered(h.0 as isize)
+                        {
+                            // Stay above an app window that raised itself
+                            // (never above another program's overlay).
                             let _ = SetWindowPos(
                                 h,
                                 Some(HWND_TOPMOST),

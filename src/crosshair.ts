@@ -31,6 +31,9 @@ export type CrosshairSettings = {
   visibility: 'game' | 'always';
   hotkey: string;
   display: number;
+  /** Part of the screen for every capture (REPLAYX's clips, Discord, OBS,
+   * NVIDIA). Off hides it from all screen capture, REPLAYX's included. */
+  show_in_capture: boolean;
 };
 
 /** Slider limits (logical pixels at 100% scaling), as in the engine. */
@@ -95,6 +98,7 @@ export const defaultCrosshair = (): CrosshairSettings => withPreset({
   dot: false, dot_size: 2, dot_round: false, circle: false, circle_radius: 12,
   outline: true, outline_color: '#000000', outline_thickness: 1,
   offset_x: 0, offset_y: 0, visibility: 'game', hotkey: DEFAULT_HOTKEY, display: 0,
+  show_in_capture: true,
 }, 'classic');
 
 export const validColor = (c: string) => /^#[0-9a-fA-F]{6}$/.test(c);

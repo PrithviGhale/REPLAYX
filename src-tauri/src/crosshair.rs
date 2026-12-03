@@ -84,6 +84,13 @@ pub struct CrosshairSettings {
     pub hotkey: String,
     /// Display index (0 = the primary display, then in Windows' order).
     pub display: u32,
+    /// Part of the screen for every capture: REPLAYX's clips (Instant
+    /// Replay and recordings), Discord, OBS, NVIDIA and Windows' capture.
+    /// Off hides the window from all screen capture (REPLAYX's included,
+    /// as Windows can't show a window to some captures only), which NVIDIA
+    /// treats as protected content: its overlay and capture stop while the
+    /// crosshair is on screen.
+    pub show_in_capture: bool,
 }
 impl Default for CrosshairSettings {
     fn default() -> Self {
@@ -114,6 +121,7 @@ impl Default for CrosshairSettings {
             visibility: "game".into(),
             hotkey: DEFAULT_HOTKEY.into(),
             display: 0,
+            show_in_capture: true,
         };
         apply_preset(&mut s, "classic");
         s
@@ -302,6 +310,10 @@ impl CrosshairSettings {
             s.dot = true;
         }
         s
+    }
+    /// Whether the crosshair window is excluded from screen capture.
+    pub fn excluded_from_capture(&self) -> bool {
+        !self.show_in_capture
     }
     /// Shown while a game is in front only (otherwise always).
     pub fn game_only(&self) -> bool {
@@ -832,6 +844,21 @@ mod tests {
             close(&actual, &expected),
             "regenerate with REPLAYX_WRITE_FIXTURES=1"
         );
+    }
+
+    #[test]
+    fn crosshairs_are_capturable_unless_the_user_hides_them() {
+        let d = CrosshairSettings::default();
+        assert!(d.show_in_capture && !d.excluded_from_capture());
+        let private = CrosshairSettings {
+            show_in_capture: false,
+            ..d
+        };
+        assert!(private.excluded_from_capture());
+        // Settings saved before the option existed become capturable.
+        let old: CrosshairSettings =
+            serde_json::from_value(serde_json::json!({"enabled": true, "color": "#FF0000"})).unwrap();
+        assert!(old.show_in_capture);
     }
 
     #[test]

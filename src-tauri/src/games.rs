@@ -111,6 +111,16 @@ const STORE_TOOLS: &[&str] = &[
     "directxredist",
 ];
 
+/// In-game overlays that take the foreground over a game (NVIDIA's Alt+Z
+/// overlay, Xbox Game Bar). Not an app switch: the game stays the game in
+/// front, so the crosshair stays up and clips stay filed under the game.
+const IN_GAME_OVERLAYS: &[&str] = &[
+    "nvidia overlay.exe",
+    "nvidia share.exe",
+    "gamebar.exe",
+    "gamebarftserver.exe",
+];
+
 /// What the foreground process is.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Foreground {
@@ -126,7 +136,7 @@ pub enum Foreground {
 pub fn classify(exe_path: &str, title: &str, overrides: &[GameMapping]) -> Foreground {
     let lower = exe_path.to_lowercase().replace('/', "\\");
     let file = lower.rsplit('\\').next().unwrap_or(&lower).to_string();
-    if file == "replayx.exe" {
+    if file == "replayx.exe" || IN_GAME_OVERLAYS.contains(&file.as_str()) {
         return Foreground::Ignored;
     }
     if let Some(m) = overrides.iter().find(|m| m.exe.eq_ignore_ascii_case(&file)) {
@@ -753,6 +763,13 @@ mod tests {
             classify(r"C:\Apps\REPLAYX\replayx.exe", "", &none),
             Foreground::Ignored
         );
+        // Opening an in-game overlay keeps the game in front.
+        for p in [
+            r"C:\Program Files\NVIDIA Corporation\NVIDIA Overlay\NVIDIA Overlay.exe",
+            r"C:\Program Files\WindowsApps\Microsoft.XboxGamingOverlay_7\GameBar.exe",
+        ] {
+            assert_eq!(classify(p, "", &none), Foreground::Ignored, "{p}");
+        }
     }
 
     #[test]

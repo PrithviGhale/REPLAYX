@@ -3,6 +3,7 @@
 //! game, gone after a few seconds. Drawn with GDI on its own thread (no browser
 //! view, no engine lock). Shows over windowed and borderless full-screen games;
 //! Windows does not show any desktop window over exclusive full-screen games.
+//! Screen capture sees it unless `OverlaySettings::hide_from_capture`.
 use std::{
     cell::RefCell,
     collections::HashMap,
@@ -193,24 +194,38 @@ pub fn capture_notice(
 }
 
 #[derive(Clone)]
-pub struct Overlay(mpsc::Sender<Notice>);
+pub struct Overlay {
+    tx: mpsc::Sender<Notice>,
+    /// `OverlaySettings::hide_from_capture`, read when a notice is shown.
+    hide_from_capture: std::sync::Arc<std::sync::atomic::AtomicBool>,
+}
 impl Overlay {
     pub fn spawn() -> Self {
         let (tx, rx) = mpsc::channel::<Notice>();
+        let hide_from_capture = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let hide = hide_from_capture.clone();
         thread::Builder::new()
             .name("replayx-notice".into())
             .spawn(move || {
                 while let Ok(notice) = rx.recv() {
                     // Coalesce a burst: only the newest notice is shown.
                     let notice = rx.try_iter().last().unwrap_or(notice);
-                    let _ = show(&notice);
+                    let _ = show(&notice, hide.load(std::sync::atomic::Ordering::Relaxed));
                 }
             })
             .expect("notice thread");
-        Self(tx)
+        Self {
+            tx,
+            hide_from_capture,
+        }
     }
     pub fn show(&self, notice: Notice) {
-        let _ = self.0.send(notice);
+        let _ = self.tx.send(notice);
+    }
+    /// Follow the "hide REPLAYX overlays from screen capture" setting.
+    pub fn set_hide_from_capture(&self, hide: bool) {
+        self.hide_from_capture
+            .store(hide, std::sync::atomic::Ordering::Relaxed);
     }
 }
 
@@ -562,7 +577,7 @@ unsafe fn draw_card(
     let _ = DeleteObject(sub_font.into());
 }
 
-fn show(n: &Notice) -> windows::core::Result<()> {
+fn show(n: &Notice, hide_from_capture: bool) -> windows::core::Result<()> {
     use windows::{
         core::{w, PCWSTR},
         Win32::{
@@ -659,8 +674,11 @@ fn show(n: &Notice) -> windows::core::Result<()> {
             Some(instance.into()),
             None,
         )?;
-        // Never in clips (it used to be captured into the first seconds).
-        let _ = SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE);
+        // Only when asked: NVIDIA treats a window excluded from capture as
+        // protected content and stops its overlay and capture meanwhile.
+        if hide_from_capture {
+            let _ = SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE);
+        }
         let radius = (14.0 * scale) as i32;
         let region = CreateRoundRectRgn(0, 0, w + 1, h + 1, radius, radius);
         let _ = SetWindowRgn(hwnd, Some(region), false);

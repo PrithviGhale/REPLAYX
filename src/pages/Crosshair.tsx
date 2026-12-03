@@ -341,7 +341,7 @@ export function CrosshairPage() {
           <ShortcutPicker value={c.hotkey} taken={taken} onChange={v => update({ hotkey: v })} />
           <div className="xh-limits">
             <EyeOff size={15} aria-hidden />
-            <p className="muted small">Shows over windowed and borderless full-screen games. Windows can't show any app over <b>exclusive full-screen</b> games: switch the game to borderless. The crosshair is a separate window above the game: it doesn't read or change the game, and REPLAYX's clips don't include it.</p>
+            <p className="muted small">Shows over windowed and borderless full-screen games. Windows can't show any app over <b>exclusive full-screen</b> games: switch the game to borderless. The crosshair is a separate window above the game: it doesn't read or change the game.</p>
           </div>
         </Card>
         <Card title="Position" subtitle="Centered on the display; nudge it if your game's center differs.">
@@ -358,6 +358,21 @@ export function CrosshairPage() {
           <Button size="sm" variant="ghost" disabled={c.offset_x === 0 && c.offset_y === 0} onClick={() => update({ offset_x: 0, offset_y: 0 })}>Center</Button>
         </Card>
       </div>
+      <Card title="Clips and streams" subtitle="Whether recordings and screen sharing show the crosshair.">
+        <Toggle label="Show in clips and streams" checked={c.show_in_capture} onChange={v => update({ show_in_capture: v })}
+          description={c.show_in_capture
+            ? 'Part of your screen: REPLAYX clips of your display (Instant Replay and recordings) include it exactly as you see it, and so do apps that share or record your screen (Discord screen share, OBS display capture).'
+            : 'Only on your screen: REPLAYX clips, streams and screen sharing leave it out.'} />
+        {!c.show_in_capture && (
+          <div className="banner warn small"><AlertTriangle size={15} aria-hidden />
+            <span>NVIDIA treats a window hidden from capture as protected content: it turns off its overlay (Alt+Z), Instant Replay and recording while the crosshair is on screen.</span>
+          </div>
+        )}
+        <div className="xh-limits">
+          <EyeOff size={15} aria-hidden />
+          <p className="muted small">Capture of <b>only a window or game</b> (REPLAYX's Window source, Discord's game streaming, OBS Game Capture) takes that window's own image, which has no other windows in it, so the crosshair isn't there whatever you choose: share your screen or monitor to include it. Windows can't show a window to some captures and hide it from others, so REPLAYX clips and other apps always match.</p>
+        </div>
+      </Card>
     </Section>
   );
 }
