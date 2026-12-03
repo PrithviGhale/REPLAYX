@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/PrithviGhale/REPLAYX/releases/download/v0.4.0/REPLAYX.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/Download%20for%20Windows-v0.4.0-8b5cf6?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="https://github.com/PrithviGhale/REPLAYX/releases/download/v0.4.1/REPLAYX.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/Download%20for%20Windows-v0.4.1-8b5cf6?style=for-the-badge&logo=windows&logoColor=white"></a>
   <br>
-  <sub><a href="https://github.com/PrithviGhale/REPLAYX/releases/tag/v0.4.0">Release notes and checksums</a> · <a href="https://github.com/PrithviGhale/REPLAYX/releases">All releases</a></sub>
+  <sub><a href="https://github.com/PrithviGhale/REPLAYX/releases/tag/v0.4.1">Release notes and checksums</a> · <a href="https://github.com/PrithviGhale/REPLAYX/releases">All releases</a></sub>
 </p>
 
 <p align="center">
@@ -26,6 +26,14 @@
   <br>
   <sub>REPLAYX 0.4.0, shown with sample data.</sub>
 </p>
+
+## New in 0.4.1
+
+- **NVIDIA compatibility.** NVIDIA Overlay and NVIDIA recording work while REPLAYX runs.
+- **Crosshair in clips and screen sharing** that capture the whole screen, with a setting to keep it on your screen only.
+- Installed copies of 0.4.0 update themselves in the app.
+
+See the [0.4.1 release notes and checksums](https://github.com/PrithviGhale/REPLAYX/releases/tag/v0.4.1).
 
 ## New in 0.4.0
 
