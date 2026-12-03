@@ -44,9 +44,9 @@ function Assert-ReleaseAuthenticode {
         # Exactly one build: the qualified 0.4.1 installer, plus the app (as
         # packed, with Tauri's NSIS marker) and the worker that it installs.
         $approved = @{
-            Installer = @('PENDING-0.4.1-INSTALLER')
+            Installer = @('03DB9E25BA9E6AE8F4203E7FE067E7BB66FCF94592972C7D3FB456AF091F8923')
             App = @('PENDING-0.4.1-APP')
-            Worker = @('PENDING-0.4.1-WORKER')
+            Worker = @('906F909CB59236EB7C1A28A89C6F5A8E7FB8828A3E52FD6A38BCD1DFD35E468E')
         }
         if ($Version -cne '0.4.1' -or $signature.Status -ne 'NotSigned' -or
             (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -cnotin $approved[$Role]) {
