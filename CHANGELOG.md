@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.1
+
+- NVIDIA's overlay (Alt+Z), Instant Replay and recording keep working while REPLAYX runs. REPLAYX's windows no longer hide themselves from screen capture by default, which NVIDIA treated as protected content, and no longer push themselves above NVIDIA's overlay.
+- The crosshair appears in REPLAYX clips of your display and in screen sharing (Discord screen share, OBS display capture). Crosshair Studio's new "Show in clips and streams" setting keeps it on your screen only.
+- The status icons and REPLAYX notifications are visible to screen capture by default. Settings → Overlay → "Hide from screen capture" restores the previous behaviour.
+- The crosshair stays up while NVIDIA's overlay or Xbox Game Bar is open over a game.
+
+See the [0.4.1 release notes](docs/release-notes/v0.4.1.md).
+
 
 ## 0.4.0
 
