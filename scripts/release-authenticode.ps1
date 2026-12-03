@@ -45,7 +45,7 @@ function Assert-ReleaseAuthenticode {
         # packed, with Tauri's NSIS marker) and the worker that it installs.
         $approved = @{
             Installer = @('03DB9E25BA9E6AE8F4203E7FE067E7BB66FCF94592972C7D3FB456AF091F8923')
-            App = @('PENDING-0.4.1-APP')
+            App = @('87C53BB42CFFF1DEB546B52CC109BA6A552C3D44F1A6DB553B3EFA7782574719')
             Worker = @('906F909CB59236EB7C1A28A89C6F5A8E7FB8828A3E52FD6A38BCD1DFD35E468E')
         }
         if ($Version -cne '0.4.1' -or $signature.Status -ne 'NotSigned' -or
