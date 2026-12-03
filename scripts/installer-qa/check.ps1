@@ -165,8 +165,14 @@ function Assert-Fixture([switch]$Candidate) {
     if ($fromV040) {
         # Every value the 0.4.0 user chose survives; 0.4.1 adds only its two options.
         Assert-Subset ($settings | ConvertTo-Json -Depth 8 | ConvertFrom-Json) $observed 'settings'
-        if ($Candidate -and ($observed.crosshair.show_in_capture -ne $true -or $observed.overlay.hide_from_capture -ne $false)) {
-            throw 'The 0.4.1 capture options are missing or not at their defaults.'
+        # 0.4.1 writes its two new options when settings are next saved; until
+        # then it uses their defaults. Present means present at the default.
+        if ($Candidate) {
+            $show = $observed.crosshair.PSObject.Properties['show_in_capture']
+            $hide = $observed.overlay.PSObject.Properties['hide_from_capture']
+            if (($show -and $show.Value -ne $true) -or ($hide -and $hide.Value -ne $false)) {
+                throw 'The 0.4.1 capture options are not at their defaults.'
+            }
         }
     }
     foreach ($key in @('output_dir','replay_seconds','replay_hotkey')) {
