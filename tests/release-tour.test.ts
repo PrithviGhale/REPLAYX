@@ -50,6 +50,19 @@ test('a fix-only release advances without tour steps and preserves history', () 
   assert.equal(pendingTour(downgrade), null);
 });
 
+test('0.4.0 users see the 0.4.1 compatibility summary once, without tour steps', () => {
+  const release = RELEASES.find(entry => entry.version === '0.4.1')!;
+  assert.ok(release, 'the shipped manifest describes 0.4.1');
+  assert.equal(RELEASES[0].version, '0.4.0');
+  const after040 = advanceTourState({ version: '0.4.0', previous: null, welcome: false, outcomes: { welcome: 'completed' } }, '0.4.1', 'existing', true);
+  assert.equal(after040.previous, '0.4.0');
+  assert.equal(pendingTour(after040), 'update');
+  assert.deepEqual(featuresFor(release, after040.previous), []);
+  assert.ok(release.fixes.some(note => note.includes('NVIDIA')));
+  after040.outcomes['release:0.4.1'] = 'completed';
+  assert.equal(pendingTour(after040), null);
+});
+
 test('malformed preferences and unsafe release tag strings fall back safely', () => {
   assert.equal(readTourState('{broken'), null);
   assert.equal(readTourState('{"version":"invalid"}'), null);

@@ -217,11 +217,11 @@ function OverlayCard() {
   ].filter(Boolean);
   const bottom = o.position.startsWith('bottom');
   return (
-    <Card tour="overlay" title="Status overlay" subtitle="Small icons in a corner of your screen, over every app, game and the desktop: Instant Replay, microphone, and a red dot while recording. Click-through, and never in your clips.">
+    <Card tour="overlay" title="Status overlay" subtitle="Small icons in a corner of your screen, over every app, game and the desktop: Instant Replay, microphone, and a red dot while recording. Click-through.">
       <Toggle label="Show the status overlay" checked={o.enabled} disabled={active} onChange={v => set({ enabled: v })}
-        description="Visible to you while you record, invisible in the saved video. Windows hides desktop windows behind exclusive full-screen games." />
+        description="Shown on your screen while you play. Screen capture includes it unless you turn on Hide from screen capture below. Windows hides desktop windows behind exclusive full-screen games." />
       <Toggle label="Pop-up when recording starts or a clip is saved" checked={draft.capture_notices} disabled={active} onChange={v => patch({ capture_notices: v })}
-        description="A short bar slides in at the top-right for about 3 seconds: Recording started, Instant Replay saved, or Recording saved (with the game and length). Silent, click-through, and never in your clips." />
+        description="A short bar slides in at the top-right for about 3 seconds: Recording started, Instant Replay saved, or Recording saved (with the game and length). Silent and click-through." />
       <div className={`ov-settings ${o.enabled ? '' : 'off'}`}>
         <div className="ov-preview" aria-hidden="true">
           <div className={`ov-screen ${o.position}`}>

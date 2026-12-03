@@ -111,7 +111,7 @@ Design and measurements: [Crosshair Studio V1](../engineering/CROSSHAIR_STUDIO_V
   <img src="../images/settings-overlay.png" alt="Settings: status overlay with a live preview, pop-up switch and playtime tracking" width="80%">
 </p>
 
-Small icons in a corner of your screen show Instant Replay, your microphone and a red dot while recording (with an optional timer), over games, apps and the desktop. Windows keeps them **out of your recordings** (verified on captured frames). A short pop-up slides in for *Recording started*, *Instant Replay saved*, *Recording saved* or *Save failed*. Silent, click-through, never steals focus, never in your clips; both can be turned off.
+Small icons in a corner of your screen show Instant Replay, your microphone and a red dot while recording (with an optional timer), over games, apps and the desktop. Since 0.4.1 they are part of the screen like any other window, so screen capture and REPLAYX's display recordings show them; **Settings → Status overlay → Hide from screen capture** keeps them out (NVIDIA's overlay and recording then pause while they are on screen). A short pop-up slides in for *Recording started*, *Instant Replay saved*, *Recording saved* or *Save failed*. Silent, click-through, never steals focus; both can be turned off.
 
 ## Updates
 REPLAYX tells you when a new version is out: a dot on **Settings**, and a pop-up with what's new and an **Update Now** button. It downloads with visible progress, checks the publisher's signature, installs and restarts; your clips, settings and playtime stay. It never interrupts a recording or a save. Choose **Manual**, **Notify me** (default) or **Auto update** in **Settings → Updates**.
