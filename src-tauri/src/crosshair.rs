@@ -857,7 +857,8 @@ mod tests {
         assert!(private.excluded_from_capture());
         // Settings saved before the option existed become capturable.
         let old: CrosshairSettings =
-            serde_json::from_value(serde_json::json!({"enabled": true, "color": "#FF0000"})).unwrap();
+            serde_json::from_value(serde_json::json!({"enabled": true, "color": "#FF0000"}))
+                .unwrap();
         assert!(old.show_in_capture);
     }
 

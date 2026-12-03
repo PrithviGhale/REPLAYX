@@ -241,8 +241,8 @@ pub(crate) fn covered(hwnd: isize) -> bool {
     use windows::Win32::{
         Foundation::{HWND, RECT},
         UI::WindowsAndMessaging::{
-            GetWindow, GetWindowLongPtrW, GetWindowRect, GetWindowThreadProcessId,
-            IsWindowVisible, GWL_EXSTYLE, GW_HWNDPREV,
+            GetWindow, GetWindowLongPtrW, GetWindowRect, GetWindowThreadProcessId, IsWindowVisible,
+            GWL_EXSTYLE, GW_HWNDPREV,
         },
     };
     unsafe {
@@ -265,9 +265,7 @@ pub(crate) fn covered(hwnd: isize) -> bool {
             }
             let mut owner = 0u32;
             GetWindowThreadProcessId(w, Some(&mut owner));
-            if owner != own
-                && third_party_overlay(GetWindowLongPtrW(w, GWL_EXSTYLE) as u32)
-            {
+            if owner != own && third_party_overlay(GetWindowLongPtrW(w, GWL_EXSTYLE) as u32) {
                 continue;
             }
             let mut r = RECT::default();
@@ -483,7 +481,10 @@ fn run(
         let mut shown = false;
         // The window starts capturable (no display affinity).
         let mut excluded = false;
-        let update = |hwnd: HWND, force: bool, drawn: &mut Option<Drawn>, shown: &mut bool,
+        let update = |hwnd: HWND,
+                      force: bool,
+                      drawn: &mut Option<Drawn>,
+                      shown: &mut bool,
                       excluded: &mut bool| {
             let w = wanted.lock().unwrap().clone();
             // Capture policy first, so the crosshair is never on screen
@@ -491,7 +492,11 @@ fn run(
             let exclude = w.settings.excluded_from_capture();
             if exclude != *excluded {
                 let mut affinity = WINDOW_DISPLAY_AFFINITY(0);
-                let target = if exclude { WDA_EXCLUDEFROMCAPTURE } else { WDA_NONE };
+                let target = if exclude {
+                    WDA_EXCLUDEFROMCAPTURE
+                } else {
+                    WDA_NONE
+                };
                 *excluded = SetWindowDisplayAffinity(hwnd, target).is_ok()
                     && GetWindowDisplayAffinity(hwnd, &mut affinity.0).is_ok()
                     && affinity == WDA_EXCLUDEFROMCAPTURE;
