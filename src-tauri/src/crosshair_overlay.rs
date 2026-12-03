@@ -19,9 +19,13 @@
 //! - `WS_EX_TOPMOST`: above windowed and borderless games. Exclusive
 //!   full-screen games are not composited by DWM, so no desktop window can
 //!   appear over them.
-//! - `WDA_EXCLUDEFROMCAPTURE` (Windows 10 2004+): left out of screen capture,
-//!   so REPLAYX's own clips (Desktop Duplication and Windows Graphics
-//!   Capture) don't contain it.
+//! - Capture (`CrosshairSettings::show_in_capture`): by default an ordinary
+//!   window, so every screen capture sees it (REPLAYX's clips, Discord,
+//!   OBS, NVIDIA). Hidden from other apps, it is `WDA_EXCLUDEFROMCAPTURE`
+//!   (Windows 10 2004+), which NVIDIA treats as protected content: its
+//!   overlay, Instant Replay and recording stop while the window shows.
+//! - It never raises itself above another program's overlay window
+//!   (NVIDIA's Alt+Z overlay, Xbox Game Bar), only above games and apps.
 
 use crate::crosshair::{self, CrosshairSettings, Display};
 use std::sync::{mpsc, Arc, Mutex};
@@ -38,7 +42,8 @@ pub struct OverlayState {
     pub running: bool,
     /// The crosshair is on screen right now.
     pub shown: bool,
-    /// Left out of screen capture (and so out of clips).
+    /// Hidden from screen capture (`WDA_EXCLUDEFROMCAPTURE`): other apps
+    /// and REPLAYX's display capture don't see the window.
     pub excluded_from_capture: bool,
     /// The display it is on, e.g. "Display 1 · 2560 × 1600 · 150%".
     pub display: Option<String>,
@@ -103,8 +108,9 @@ impl CrosshairOverlay {
             post(r.thread_id, WM_UPDATE);
         }
     }
-    /// Put the crosshair back on top (another topmost window may have come
-    /// up). Does nothing when it isn't shown.
+    /// Put the crosshair back on top. Does nothing when it isn't shown.
+    /// The app uses `raise_if_covered`, which never fights another
+    /// program's overlay for the top; this is for tests.
     pub fn raise(&self) {
         if let Some(r) = self.running.lock().unwrap().as_ref() {
             if self.state.lock().unwrap().shown {
@@ -224,11 +230,20 @@ impl CrosshairRuntime {
     }
 }
 
-/// Whether a visible window above `hwnd` in the z-order overlaps it.
-fn covered(hwnd: isize) -> bool {
+/// Whether a visible application window above `hwnd` in the z-order
+/// overlaps it: a game that made itself topmost, a launcher, a dialog.
+///
+/// Other programs' overlay windows (layered, never activated: NVIDIA's
+/// in-game overlay, Xbox Game Bar, Discord's) don't count. Raising above
+/// them would put REPLAYX's window over the overlay the user just opened
+/// with Alt+Z, every second, in a z-order fight with it.
+pub(crate) fn covered(hwnd: isize) -> bool {
     use windows::Win32::{
         Foundation::{HWND, RECT},
-        UI::WindowsAndMessaging::{GetWindow, GetWindowRect, IsWindowVisible, GW_HWNDPREV},
+        UI::WindowsAndMessaging::{
+            GetWindow, GetWindowLongPtrW, GetWindowRect, GetWindowThreadProcessId, IsWindowVisible,
+            GWL_EXSTYLE, GW_HWNDPREV,
+        },
     };
     unsafe {
         let me = HWND(hwnd as *mut _);
@@ -236,6 +251,8 @@ fn covered(hwnd: isize) -> bool {
         if GetWindowRect(me, &mut mine).is_err() {
             return false;
         }
+        let mut own = 0u32;
+        GetWindowThreadProcessId(me, Some(&mut own));
         let mut w = me;
         // Topmost windows are few; the bound only guards a broken chain.
         for _ in 0..256 {
@@ -244,6 +261,11 @@ fn covered(hwnd: isize) -> bool {
                 _ => return false,
             };
             if !IsWindowVisible(w).as_bool() {
+                continue;
+            }
+            let mut owner = 0u32;
+            GetWindowThreadProcessId(w, Some(&mut owner));
+            if owner != own && third_party_overlay(GetWindowLongPtrW(w, GWL_EXSTYLE) as u32) {
                 continue;
             }
             let mut r = RECT::default();
@@ -258,6 +280,16 @@ fn covered(hwnd: isize) -> bool {
         }
         false
     }
+}
+
+/// An overlay window by its extended styles: layered (drawn with per-pixel
+/// alpha over other windows) and either never activated or click-through.
+/// Games' and applications' main windows are neither.
+pub(crate) fn third_party_overlay(ex_style: u32) -> bool {
+    const LAYERED: u32 = 0x0008_0000;
+    const TRANSPARENT: u32 = 0x0000_0020;
+    const NOACTIVATE: u32 = 0x0800_0000;
+    ex_style & LAYERED != 0 && ex_style & (TRANSPARENT | NOACTIVATE) != 0
 }
 
 fn post(thread_id: u32, msg: u32) {
@@ -436,21 +468,10 @@ fn run(
             let _ = ready.send(None);
             return;
         };
-        let mut affinity = WINDOW_DISPLAY_AFFINITY(0);
-        let excluded = SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE).is_ok()
-            && GetWindowDisplayAffinity(hwnd, &mut affinity.0).is_ok()
-            && affinity == WDA_EXCLUDEFROMCAPTURE;
-        if !excluded {
-            let _ = DestroyWindow(hwnd);
-            fail("Windows couldn't exclude the crosshair from recording. The overlay was kept hidden.".into());
-            let _ = ready.send(None);
-            return;
-        }
         {
             let mut s = state.lock().unwrap();
             *s = OverlayState {
                 running: true,
-                excluded_from_capture: excluded,
                 hwnd: hwnd.0 as isize,
                 ..Default::default()
             };
@@ -458,8 +479,44 @@ fn run(
         let _ = ready.send(Some(GetCurrentThreadId()));
         let mut drawn: Option<Drawn> = None;
         let mut shown = false;
-        let update = |hwnd: HWND, force: bool, drawn: &mut Option<Drawn>, shown: &mut bool| {
+        // The window starts capturable (no display affinity).
+        let mut excluded = false;
+        let update = |hwnd: HWND,
+                      force: bool,
+                      drawn: &mut Option<Drawn>,
+                      shown: &mut bool,
+                      excluded: &mut bool| {
             let w = wanted.lock().unwrap().clone();
+            // Capture policy first, so the crosshair is never on screen
+            // with a visibility the user didn't choose.
+            let exclude = w.settings.excluded_from_capture();
+            if exclude != *excluded {
+                let mut affinity = WINDOW_DISPLAY_AFFINITY(0);
+                let target = if exclude {
+                    WDA_EXCLUDEFROMCAPTURE
+                } else {
+                    WDA_NONE
+                };
+                *excluded = SetWindowDisplayAffinity(hwnd, target).is_ok()
+                    && GetWindowDisplayAffinity(hwnd, &mut affinity.0).is_ok()
+                    && affinity == WDA_EXCLUDEFROMCAPTURE;
+            }
+            if exclude && !*excluded {
+                // Windows before 10 2004 can't exclude a window from
+                // capture: kept hidden rather than shown in captures.
+                if *shown {
+                    let _ = ShowWindow(hwnd, SW_HIDE);
+                    *shown = false;
+                }
+                let mut s = state.lock().unwrap();
+                s.shown = false;
+                s.excluded_from_capture = false;
+                s.error = Some(
+                    "Windows couldn't hide the crosshair from screen capture, so it is kept off screen.                      Turn on \"Show in clips and streams\" to use it."
+                        .into(),
+                );
+                return;
+            }
             let list = displays();
             let Some(d) = list
                 .iter()
@@ -475,6 +532,7 @@ fn run(
                 hotkey: String::new(),
                 display: 0,
                 preset: String::new(),
+                show_in_capture: true,
                 ..w.settings.clone()
             };
             if w.visible {
@@ -513,13 +571,15 @@ fn run(
             }
             let mut s = state.lock().unwrap();
             s.shown = *shown;
+            s.excluded_from_capture = *excluded;
+            s.error = None;
             s.display = Some(display_label(d));
         };
         // Sleeps here between changes: no work at all while nothing changes.
         while GetMessageW(&mut msg, None, 0, 0).as_bool() {
             match msg.message {
-                WM_UPDATE => update(hwnd, false, &mut drawn, &mut shown),
-                WM_RELAYOUT => update(hwnd, true, &mut drawn, &mut shown),
+                WM_UPDATE => update(hwnd, false, &mut drawn, &mut shown, &mut excluded),
+                WM_RELAYOUT => update(hwnd, true, &mut drawn, &mut shown, &mut excluded),
                 WM_RAISE if shown => {
                     let _ = SetWindowPos(
                         hwnd,
@@ -575,6 +635,67 @@ mod tests {
         for (i, d) in list.iter().enumerate() {
             assert_eq!(d.index, i as u32);
         }
+    }
+
+    #[test]
+    fn other_programs_overlays_are_never_fought_for_the_top() {
+        // NVIDIA's in-game overlay window ("NVIDIA GeForce Overlay",
+        // CEF-OSC-WIDGET), as read from a running NVIDIA App 2026.
+        assert!(third_party_overlay(0x0808_0080));
+        // Xbox Game Bar / Discord style: layered and click-through.
+        assert!(third_party_overlay(0x0008_0020 | 0x8));
+        // Games and applications: a plain window, an app window, a
+        // topmost full-screen game, a layered window that takes input.
+        for ex in [0x0, 0x0004_0000, 0x8, 0x0008_0000, 0x0800_0000] {
+            assert!(!third_party_overlay(ex), "{ex:#x}");
+        }
+    }
+
+    /// Creates the crosshair window hidden (nothing on screen) and checks
+    /// the capture flag Windows reports for each setting, both ways.
+    #[test]
+    fn the_capture_setting_sets_the_window_flag_without_showing_it() {
+        use windows::Win32::{
+            Foundation::HWND,
+            UI::WindowsAndMessaging::{
+                GetWindowDisplayAffinity, IsWindowVisible, WDA_EXCLUDEFROMCAPTURE, WDA_NONE,
+            },
+        };
+        let o = CrosshairOverlay::default();
+        let affinity = |o: &CrosshairOverlay| {
+            let hwnd = HWND(o.state().hwnd as *mut _);
+            let mut a = 0u32;
+            unsafe { GetWindowDisplayAffinity(hwnd, &mut a) }.unwrap();
+            assert!(!unsafe { IsWindowVisible(hwnd) }.as_bool());
+            a
+        };
+        let settle = |o: &CrosshairOverlay, excluded: bool| {
+            for _ in 0..100 {
+                let s = o.state();
+                if s.running && s.display.is_some() && s.excluded_from_capture == excluded {
+                    return;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+            panic!("crosshair window did not settle: {:?}", o.state());
+        };
+        let mut c = CrosshairSettings {
+            enabled: true,
+            ..Default::default()
+        };
+        o.apply(&c, false);
+        settle(&o, false);
+        assert_eq!(affinity(&o), WDA_NONE.0);
+        c.show_in_capture = false;
+        o.apply(&c, false);
+        settle(&o, true);
+        assert_eq!(affinity(&o), WDA_EXCLUDEFROMCAPTURE.0);
+        c.show_in_capture = true;
+        o.apply(&c, false);
+        settle(&o, false);
+        assert_eq!(affinity(&o), WDA_NONE.0);
+        o.stop();
+        assert_eq!(o.state(), OverlayState::default());
     }
 
     #[test]

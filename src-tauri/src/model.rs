@@ -1200,6 +1200,105 @@ mod tests {
         assert_eq!(s.crosshair, crate::crosshair::CrosshairSettings::default());
         assert!(!s.crosshair.enabled);
     }
+    /// 0.4.0 → 0.4.1: a 0.4.0 file is today's schema without the two capture
+    /// options. Everything the user chose is kept; the new options start at
+    /// their defaults (visible to capture, so NVIDIA keeps working).
+    #[test]
+    fn settings_from_0_4_0_keep_every_choice_and_gain_capturable_overlays() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.json");
+        let mut chosen = Settings {
+            fps: 30,
+            replay_seconds: 300,
+            output_dir: dir.path().join("My Clips"),
+            replay_hotkey: "Alt+F10".into(),
+            recording_hotkey: "Alt+F9".into(),
+            ..Default::default()
+        };
+        chosen.crosshair.enabled = true;
+        chosen.crosshair.color = "#FF3355".into();
+        chosen.crosshair.thickness = 3.0;
+        chosen.crosshair.offset_x = 12;
+        chosen.crosshair.visibility = "always".into();
+        chosen.crosshair.hotkey = "Control+Shift+F7".into();
+        chosen.overlay.position = "top-left".into();
+        chosen.overlay.opacity = 60;
+        let mut old = serde_json::to_value(&chosen).unwrap();
+        old["crosshair"]
+            .as_object_mut()
+            .unwrap()
+            .remove("show_in_capture");
+        old["overlay"]
+            .as_object_mut()
+            .unwrap()
+            .remove("hide_from_capture");
+        fs::write(&path, serde_json::to_vec_pretty(&old).unwrap()).unwrap();
+        let (s, problem) = Settings::load_or_recover(&path);
+        assert!(problem.is_none(), "a 0.4.0 file is not a damaged file");
+        assert_eq!(
+            serde_json::to_value(&s).unwrap(),
+            serde_json::to_value(&chosen).unwrap(),
+            "every 0.4.0 choice is kept"
+        );
+        assert!(s.crosshair.show_in_capture);
+        assert!(!s.overlay.hide_from_capture);
+        // Nothing was set aside as a damaged or unreadable file.
+        let names: Vec<_> = fs::read_dir(dir.path())
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        assert_eq!(names, ["settings.json"], "{names:?}");
+    }
+    /// A real settings file from an installed REPLAYX, copied first:
+    /// `REPLAYX_MIGRATION_SETTINGS=<copy of settings.json> cargo test --lib
+    /// -- --ignored real_settings_file`. Every stored value must load
+    /// unchanged; only keys this version adds may be new.
+    #[test]
+    #[ignore = "reads a settings file named by REPLAYX_MIGRATION_SETTINGS"]
+    fn real_settings_file_loads_unchanged() {
+        use serde_json::Value;
+        fn compare(path: &str, a: &Value, b: &Value, changed: &mut Vec<String>) {
+            match (a, b) {
+                (Value::Object(x), Value::Object(y)) => {
+                    for (k, v) in x {
+                        match y.get(k) {
+                            Some(w) => compare(&format!("{path}.{k}"), v, w, changed),
+                            None => changed.push(format!("{path}.{k} dropped")),
+                        }
+                    }
+                }
+                (Value::Number(x), Value::Number(y))
+                    if (x.as_f64().unwrap() - y.as_f64().unwrap()).abs() < 1e-6 => {}
+                _ if a == b => {}
+                _ => changed.push(format!("{path}: {a} -> {b}")),
+            }
+        }
+        let source =
+            std::env::var_os("REPLAYX_MIGRATION_SETTINGS").expect("set REPLAYX_MIGRATION_SETTINGS");
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.json");
+        fs::copy(source, &path).unwrap();
+        let text = fs::read_to_string(&path).unwrap();
+        let before: Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).unwrap();
+        let (s, problem) = Settings::load_or_recover(&path);
+        assert!(problem.is_none(), "{problem:?}");
+        let mut changed = Vec::new();
+        compare(
+            "settings",
+            &before,
+            &serde_json::to_value(&s).unwrap(),
+            &mut changed,
+        );
+        assert!(changed.is_empty(), "{changed:#?}");
+        let added: Vec<_> = [
+            ("crosshair", "show_in_capture"),
+            ("overlay", "hide_from_capture"),
+        ]
+        .into_iter()
+        .filter(|(a, b)| before[a].get(b).is_none())
+        .collect();
+        println!("kept every stored value; added {added:?}");
+    }
     #[test]
     fn a_damaged_crosshair_never_costs_the_other_settings() {
         let dir = tempfile::tempdir().unwrap();

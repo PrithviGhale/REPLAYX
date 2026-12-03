@@ -10,7 +10,8 @@ param(
     [Parameter(Mandatory)][string]$Tag,
     [string]$BundleDir,
     [switch]$RequireSignature,
-    [switch]$AllowUnsigned040
+    [switch]$AllowUnsigned040,
+    [switch]$AllowUnsigned041
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -18,6 +19,9 @@ $dir = if ($BundleDir) { $BundleDir } else { Join-Path $root 'src-tauri/target/r
 $version = (Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json).version
 if ($AllowUnsigned040 -and ($version -cne '0.4.0' -or $Repository -cne 'PrithviGhale/REPLAYX')) {
     throw 'The unsigned exception applies only to PrithviGhale/REPLAYX 0.4.0.'
+}
+if ($AllowUnsigned041 -and ($version -cne '0.4.1' -or $Repository -cne 'PrithviGhale/REPLAYX')) {
+    throw 'The unsigned exception applies only to PrithviGhale/REPLAYX 0.4.1.'
 }
 if ("v$version" -ne $Tag) { throw "Tag $Tag does not match package version $version" }
 $installers = @(Get-ChildItem -LiteralPath $dir -File -Filter "*_${version}_x64-setup.exe")
@@ -29,7 +33,7 @@ if ($installer.VersionInfo.ProductName -ne 'REPLAYX' -or $installer.VersionInfo.
 $sig = "$($installer.FullName).sig"
 $manifestPath = Join-Path $dir 'latest.json'
 if (!(Test-Path -LiteralPath $sig -PathType Leaf)) {
-    if ($RequireSignature -or $AllowUnsigned040 -or (Test-Path -LiteralPath $manifestPath)) {
+    if ($RequireSignature -or $AllowUnsigned040 -or $AllowUnsigned041 -or (Test-Path -LiteralPath $manifestPath)) {
         throw 'Update signature is missing. Generate release metadata from a fresh signed bundle.'
     }
     Write-Host 'No update signature. latest.json was not written.'
@@ -37,7 +41,7 @@ if (!(Test-Path -LiteralPath $sig -PathType Leaf)) {
 }
 if ($version -notmatch '-') {
     . (Join-Path $PSScriptRoot 'release-authenticode.ps1')
-    Assert-ReleaseAuthenticode -Path $installer.FullName -Version $version -Role Installer -AllowUnsigned040:$AllowUnsigned040
+    Assert-ReleaseAuthenticode -Path $installer.FullName -Version $version -Role Installer -AllowUnsigned040:$AllowUnsigned040 -AllowUnsigned041:$AllowUnsigned041
 }
 $hash = (Get-FileHash -LiteralPath $installer.FullName -Algorithm SHA256).Hash
 $signature = (Get-Content -LiteralPath $sig -Raw).Trim()

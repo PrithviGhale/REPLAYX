@@ -217,11 +217,11 @@ function OverlayCard() {
   ].filter(Boolean);
   const bottom = o.position.startsWith('bottom');
   return (
-    <Card tour="overlay" title="Status overlay" subtitle="Small icons in a corner of your screen, over every app, game and the desktop: Instant Replay, microphone, and a red dot while recording. Click-through, and never in your clips.">
+    <Card tour="overlay" title="Status overlay" subtitle="Small icons in a corner of your screen, over every app, game and the desktop: Instant Replay, microphone, and a red dot while recording. Click-through.">
       <Toggle label="Show the status overlay" checked={o.enabled} disabled={active} onChange={v => set({ enabled: v })}
-        description="Visible to you while you record, invisible in the saved video. Windows hides desktop windows behind exclusive full-screen games." />
+        description="Shown on your screen while you play. Screen capture includes it unless you turn on Hide from screen capture below. Windows hides desktop windows behind exclusive full-screen games." />
       <Toggle label="Pop-up when recording starts or a clip is saved" checked={draft.capture_notices} disabled={active} onChange={v => patch({ capture_notices: v })}
-        description="A short bar slides in at the top-right for about 3 seconds: Recording started, Instant Replay saved, or Recording saved (with the game and length). Silent, click-through, and never in your clips." />
+        description="A short bar slides in at the top-right for about 3 seconds: Recording started, Instant Replay saved, or Recording saved (with the game and length). Silent and click-through." />
       <div className={`ov-settings ${o.enabled ? '' : 'off'}`}>
         <div className="ov-preview" aria-hidden="true">
           <div className={`ov-screen ${o.position}`}>
@@ -248,6 +248,10 @@ function OverlayCard() {
             description="A red dot, shown only while a recording is being written." />
           <Toggle label="Recording timer" checked={o.show_timer} disabled={active || !o.enabled || !o.show_recording} onChange={v => set({ show_timer: v })}
             description="How long the recording has been running, next to the red dot." />
+          <Toggle label="Hide from screen capture" checked={o.hide_from_capture} disabled={active} onChange={v => set({ hide_from_capture: v })}
+            description={o.hide_from_capture
+              ? 'The icons and REPLAYX notifications stay out of clips, streams and screen sharing. NVIDIA treats windows hidden from capture as protected content, so it turns its overlay, Instant Replay and recording off while one is on screen.'
+              : 'The icons and REPLAYX notifications are part of your screen, so clips, streams and screen sharing show them. Turning this on hides them, but NVIDIA then stops its overlay and capture while one is on screen.'} />
         </div>
       </div>
     </Card>

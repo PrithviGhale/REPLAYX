@@ -27,6 +27,14 @@ export const RELEASES: readonly Release[] = [{
   ],
   improvements: ['Faster clip saving with the same recording quality.'],
   fixes: ['Corrected audio timing across recording and replay segments.'],
+}, {
+  version: '0.4.1',
+  features: [],
+  improvements: [
+    'Your crosshair can now appear in REPLAYX clips and screen sharing. Choose this in Crosshair Studio.',
+    'Choose whether the status overlay appears in screen capture (Settings → Status overlay).',
+  ],
+  fixes: ['Fixed compatibility with NVIDIA Overlay and NVIDIA recording.'],
 }];
 
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/;

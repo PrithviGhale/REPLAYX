@@ -1,11 +1,12 @@
 param(
     [Parameter(Mandatory)][string]$Archive,
     [Parameter(Mandatory)][ValidatePattern('^[0-9a-fA-F]{64}$')][string]$ArchiveSha256,
-    [Parameter(Mandatory)][ValidateSet('0.4.0-rc.3','0.4.0')][string]$CandidateVersion,
-    [ValidateSet('clean','alpha4','alpha6','alpha9','rc1','rc2','alpha9-updater')][string]$Scenario = 'clean',
+    [Parameter(Mandatory)][ValidateSet('0.4.0-rc.3','0.4.0','0.4.1')][string]$CandidateVersion,
+    [ValidateSet('clean','alpha4','alpha6','alpha9','rc1','rc2','alpha9-updater','v040','v040-updater','v040-live-update')][string]$Scenario = 'clean',
     [Parameter(Mandatory)][string]$Output,
     [switch]$IntegrityOnly,
-    [switch]$AllowUnsigned040
+    [switch]$AllowUnsigned040,
+    [switch]$AllowUnsigned041
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -13,6 +14,16 @@ Set-StrictMode -Version Latest
 if ($AllowUnsigned040 -and $CandidateVersion -cne '0.4.0') {
     throw 'The unsigned exception applies only to the approved 0.4.0 release.'
 }
+if ($AllowUnsigned041 -and $CandidateVersion -cne '0.4.1') {
+    throw 'The unsigned exception applies only to the approved 0.4.1 release.'
+}
+# Stable candidates come with latest.json and Tauri-signed, unpinned installer bytes.
+$stable = $CandidateVersion -in '0.4.0','0.4.1'
+$fromV040 = $Scenario -like 'v040*'
+if ($fromV040 -and $CandidateVersion -ne '0.4.1') { throw 'The 0.4.0 upgrade scenarios qualify 0.4.1.' }
+# v040-live-update installs nothing from the archive: the installed 0.4.0
+# finds, downloads, verifies and installs the published release on its own.
+$liveUpdate = $Scenario -eq 'v040-live-update'
 if (!$IntegrityOnly) {
     if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or !$env:RUNNER_TEMP) {
         throw 'Installation requires a disposable GitHub-hosted runner. Use -IntegrityOnly locally.'
@@ -31,11 +42,11 @@ $checks = [ordered]@{}
 $evidence = [ordered]@{ scenario = $Scenario; candidate = $CandidateVersion; archive_sha256 = $ArchiveSha256; integrity_only = [bool]$IntegrityOnly; steps = $checks }
 $pins = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'rc3-pins.json') -Raw | ConvertFrom-Json
 # The stable archive also carries the Alpha.6 baseline; the rc.3 archive does not.
-$pinMembers = @($pins.members) + @(if ($CandidateVersion -eq '0.4.0') { $pins.stable_members })
-if ($Scenario -eq 'alpha6' -and $CandidateVersion -ne '0.4.0') { throw 'The Alpha.6 baseline is only in the stable archive.' }
+$pinMembers = @($pins.members) + @(if ($stable) { $pins.stable_members }) + @(if ($CandidateVersion -eq '0.4.1') { $pins.stable_041_members })
+if ($Scenario -eq 'alpha6' -and !$stable) { throw 'The Alpha.6 baseline is only in the stable archive.' }
 $phase = 'archive integrity'
-$expectInstallerRestart = $Scenario -eq 'alpha9-updater'
-if ($expectInstallerRestart -and $CandidateVersion -ne '0.4.0') {
+$expectInstallerRestart = $Scenario -in 'alpha9-updater','v040-updater'
+if ($expectInstallerRestart -and !$stable) {
     throw 'The updater-mode scenario requires the Tauri-signed stable installer.'
 }
 
@@ -48,7 +59,7 @@ function Get-Payload {
     $file = (Resolve-Path -LiteralPath $Archive).Path
     Assert-Hash $file $ArchiveSha256
     $expected = @($pinMembers.name)
-    if ($CandidateVersion -eq '0.4.0') { $expected += 'latest.json' }
+    if ($stable) { $expected += 'latest.json' }
     $destination = (New-Item -ItemType Directory -Path (Join-Path $work 'input')).FullName
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $zip = [IO.Compression.ZipFile]::OpenRead($file)
@@ -59,7 +70,7 @@ function Get-Payload {
             if ($members.Count -ne 1) { throw "Expected exactly one flat archive member named $name." }
             $member = $members[0]
             $pin = $pinMembers | Where-Object name -CEQ $name
-            $stableCandidate = $name -eq 'Candidate-setup.exe' -and $CandidateVersion -eq '0.4.0'
+            $stableCandidate = $name -eq 'Candidate-setup.exe' -and $stable
             $size = if ($name -eq 'latest.json') { 1048576 } elseif ($stableCandidate) { 536870912 } else { $pin.bytes }
             if ($member.Length -le 0 -or $member.Length -gt $size -or (!$stableCandidate -and $name -ne 'latest.json' -and $member.Length -ne $size)) {
                 throw "Unexpected archive size for $name."
@@ -128,8 +139,42 @@ function Assert-Installed([string]$Version) {
     if ((Get-Item -LiteralPath $app).VersionInfo.ProductVersion -ne $Version) { throw 'Installed executable version mismatch.' }
 }
 
-function Assert-Fixture {
+function Test-Number($Value) {
+    $Value -is [int] -or $Value -is [long] -or $Value -is [double] -or $Value -is [decimal] -or $Value -is [single]
+}
+
+function Assert-Subset($Expected, $Observed, [string]$Path) {
+    if ($Expected -is [System.Management.Automation.PSCustomObject]) {
+        if ($Observed -isnot [System.Management.Automation.PSCustomObject]) { throw "Setting $Path changed type." }
+        foreach ($property in $Expected.PSObject.Properties) {
+            if (!$Observed.PSObject.Properties[$property.Name]) { throw "Setting $Path.$($property.Name) was removed." }
+            Assert-Subset $property.Value $Observed.($property.Name) "$Path.$($property.Name)"
+        }
+    } elseif ($Expected -is [array]) {
+        if (@($Observed).Count -ne $Expected.Count) { throw "Setting $Path changed length." }
+        for ($i = 0; $i -lt $Expected.Count; $i++) { Assert-Subset $Expected[$i] @($Observed)[$i] "$Path[$i]" }
+    } elseif ((Test-Number $Expected) -and (Test-Number $Observed)) {
+        if ([math]::Abs([double]$Expected - [double]$Observed) -gt 0.0001) { throw "Setting $Path changed: $Expected -> $Observed." }
+    } elseif ("$Expected" -cne "$Observed") {
+        throw "Setting $Path changed: $Expected -> $Observed."
+    }
+}
+
+function Assert-Fixture([switch]$Candidate) {
     $observed = Get-Content -LiteralPath $settingsPath -Raw -Encoding utf8 | ConvertFrom-Json
+    if ($fromV040) {
+        # Every value the 0.4.0 user chose survives; 0.4.1 adds only its two options.
+        Assert-Subset ($settings | ConvertTo-Json -Depth 8 | ConvertFrom-Json) $observed 'settings'
+        # 0.4.1 writes its two new options when settings are next saved; until
+        # then it uses their defaults. Present means present at the default.
+        if ($Candidate) {
+            $show = $observed.crosshair.PSObject.Properties['show_in_capture']
+            $hide = $observed.overlay.PSObject.Properties['hide_from_capture']
+            if (($show -and $show.Value -ne $true) -or ($hide -and $hide.Value -ne $false)) {
+                throw 'The 0.4.1 capture options are not at their defaults.'
+            }
+        }
+    }
     foreach ($key in @('output_dir','replay_seconds','replay_hotkey')) {
         if ($observed.$key -ne $settings[$key]) { throw "Setting $key changed." }
     }
@@ -195,9 +240,9 @@ try {
     $payload = Get-Payload
     $candidate = Join-Path $payload 'Candidate-setup.exe'
     $checks[$phase] = 'PASS'
-    if ($CandidateVersion -eq '0.4.0') {
+    if ($stable) {
         $phase = 'stable signatures'
-        Assert-ReleaseAuthenticode -Path $candidate -Version $CandidateVersion -Role Installer -AllowUnsigned040:$AllowUnsigned040
+        Assert-ReleaseAuthenticode -Path $candidate -Version $CandidateVersion -Role Installer -AllowUnsigned040:$AllowUnsigned040 -AllowUnsigned041:$AllowUnsigned041
         $feed = Get-Content -LiteralPath (Join-Path $payload 'latest.json') -Raw | ConvertFrom-Json
         $platform = $feed.platforms.'windows-x86_64'
         if ($feed.version -ne $CandidateVersion -or $platform.url -cne "https://github.com/PrithviGhale/REPLAYX/releases/download/v$CandidateVersion/REPLAYX.exe") {
@@ -208,7 +253,7 @@ try {
         & node (Join-Path $PSScriptRoot '../verify-update-signature.mjs') $candidate $sig --version $CandidateVersion
         if ($LASTEXITCODE -ne 0) { throw 'Stable updater signature verification failed.' }
         $checks[$phase] = 'PASS - final installer and version-bound manifest'
-        $evidence.windows_authenticode = if ($AllowUnsigned040) { '0.4.0 unsigned exception; pinned installer bytes' } else { 'valid timestamped Windows signature' }
+        $evidence.windows_authenticode = if ($AllowUnsigned040 -or $AllowUnsigned041) { "$CandidateVersion unsigned exception; pinned installer bytes" } else { 'valid timestamped Windows signature' }
     }
     if ($IntegrityOnly) { return }
 
@@ -240,7 +285,8 @@ try {
 
     $legacyPrograms = @('replayx-cli.exe','replayx-gameproxy.exe','replayx-dda-profile.exe','replayx-wgc-profile.exe')
     $expectedLegacyPrograms = if ($Scenario -eq 'alpha4') { $legacyPrograms[0..1] } elseif ($Scenario -in 'alpha9','alpha9-updater') { $legacyPrograms }
-    $baselines = @{ alpha4 = 'Alpha4-setup.exe'; alpha6 = 'Alpha6-setup.exe'; alpha9 = 'Alpha9-setup.exe'; 'alpha9-updater' = 'Alpha9-setup.exe'; rc1 = 'RC1-setup.exe'; rc2 = 'RC2-setup.exe' }
+    $baselines = @{ alpha4 = 'Alpha4-setup.exe'; alpha6 = 'Alpha6-setup.exe'; alpha9 = 'Alpha9-setup.exe'; 'alpha9-updater' = 'Alpha9-setup.exe'; rc1 = 'RC1-setup.exe'; rc2 = 'RC2-setup.exe'
+        v040 = 'V040-setup.exe'; 'v040-updater' = 'V040-setup.exe'; 'v040-live-update' = 'V040-setup.exe' }
     if ($Scenario -ne 'clean') {
         $phase = 'baseline install'
         $baseline = $baselines[$Scenario]
@@ -274,17 +320,63 @@ try {
         $settings.recording_engine = 'native'
         $settings.crosshair = @{ enabled = $false; color = '#22AAEE' }
     }
+    if ($fromV040) {
+        # A customized 0.4.0 file: shortcuts, crosshair and overlay choices.
+        $settings.settings_version = 6
+        $settings.recording_hotkey = 'Control+Alt+F9'
+        $settings.mute_hotkey = 'Control+Alt+F8'
+        $settings.window_hotkey = 'Control+Shift+F11'
+        $settings.crosshair = [ordered]@{
+            enabled = $false; preset = 'custom'; shape = 'cross'; color = '#22AAEE'; opacity = 0.75; length = 9.0
+            thickness = 3.0; gap = 4.0; dot = $true; outline = $true; outline_color = '#101010'
+            offset_x = 2; offset_y = -1; hotkey = 'Control+Shift+F5'
+        }
+        $settings.overlay = [ordered]@{ enabled = $true; position = 'top-left'; opacity = 80; show_replay = $true; show_mic = $false; show_recording = $true; show_timer = $true }
+        if ($liveUpdate) {
+            # The user's "Update automatically" choice: check, download and install when idle.
+            $settings.check_updates = $true
+            $settings.updates = [ordered]@{ auto_check = $true; interval_hours = 6; auto_download = $true; auto_install = $true; notify = $true; idle_minutes = 1 }
+        }
+    }
 
     if ($Scenario -ne 'clean') {
         New-Item -ItemType Directory -Path $data -Force | Out-Null
         $settings | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $settingsPath -Encoding utf8
-        $phase = 'baseline startup'
-        Test-Startup $phase
-        Assert-Fixture
+        if (!$liveUpdate) {
+            $phase = 'baseline startup'
+            Test-Startup $phase
+            Assert-Fixture
+        }
     }
-    $phase = if ($Scenario -eq 'clean') { 'clean install' } else { 'upgrade install' }
-    $arguments = if ($expectInstallerRestart) { @('/P','/UPDATE','/R','/ARGS') } else { @('/S') }
-    Invoke-CheckedExe $candidate $arguments $phase 120
+    $phase = if ($Scenario -eq 'clean') { 'clean install' } elseif ($liveUpdate) { 'in-app update from GitHub' } else { 'upgrade install' }
+    if ($liveUpdate) {
+        # Start the installed 0.4.0 as a user would and wait. Its updater must
+        # find the published release on GitHub, download and verify it, and
+        # install it when idle; setup then restarts REPLAYX as the candidate.
+        $old = Start-Process -FilePath $app -WorkingDirectory $installDir -PassThru
+        $evidence.live_update = [ordered]@{ started_pid = $old.Id }
+        $clock = [Diagnostics.Stopwatch]::StartNew()
+        $updated = $false
+        do {
+            Start-Sleep -Seconds 2
+            $registered = @(Get-Registration | Where-Object version -EQ $CandidateVersion).Count -eq 1
+            $fileVersion = if (Test-Path -LiteralPath $app) { (Get-Item -LiteralPath $app).VersionInfo.ProductVersion }
+            $running = @(Get-Process -Name replayx -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $app -and $_.Id -ne $old.Id })
+            if ($old.HasExited -and !$evidence.live_update.Contains('old_exit_ms')) { $evidence.live_update.old_exit_ms = $clock.ElapsedMilliseconds }
+            $updated = $registered -and $fileVersion -eq $CandidateVersion -and $running.Count -gt 0
+        } while (!$updated -and $clock.Elapsed.TotalMinutes -lt 12)
+        $memoryFile = Join-Path $data 'updates.json'
+        if (Test-Path -LiteralPath $memoryFile) { Copy-Item -LiteralPath $memoryFile -Destination (Join-Path $logs 'updates-memory.json') }
+        if (!$updated) {
+            if (!$old.HasExited) { $old.Kill() }
+            throw "The installed 0.4.0 did not update itself to $CandidateVersion within 12 minutes (old process exited: $($old.HasExited); installed $fileVersion)."
+        }
+        $evidence.live_update.updated_ms = $clock.ElapsedMilliseconds
+        $evidence.live_update.restarted_pid = $running[0].Id
+    } else {
+        $arguments = if ($expectInstallerRestart) { @('/P','/UPDATE','/R','/ARGS') } else { @('/S') }
+        Invoke-CheckedExe $candidate $arguments $phase 120
+    }
     Assert-Installed $CandidateVersion
     $evidence.legacy_programs_before_upgrade = @($expectedLegacyPrograms | Where-Object { $_ })
     $evidence.legacy_programs_after_upgrade = @($legacyPrograms | Where-Object {
@@ -304,11 +396,15 @@ try {
         Assert-Hash $app $pins.rc3_app_sha256
         Assert-Hash $worker $pins.rc3_worker_sha256
     } else {
-        Assert-ReleaseAuthenticode -Path $app -Version $CandidateVersion -Role App -AllowUnsigned040:$AllowUnsigned040
-        Assert-ReleaseAuthenticode -Path $worker -Version $CandidateVersion -Role Worker -AllowUnsigned040:$AllowUnsigned040
+        $evidence.installed_sha256 = [ordered]@{
+            app = (Get-FileHash -LiteralPath $app -Algorithm SHA256).Hash
+            worker = (Get-FileHash -LiteralPath $worker -Algorithm SHA256).Hash
+        }
+        Assert-ReleaseAuthenticode -Path $app -Version $CandidateVersion -Role App -AllowUnsigned040:$AllowUnsigned040 -AllowUnsigned041:$AllowUnsigned041
+        Assert-ReleaseAuthenticode -Path $worker -Version $CandidateVersion -Role Worker -AllowUnsigned040:$AllowUnsigned040 -AllowUnsigned041:$AllowUnsigned041
     }
     foreach ($media in $pins.runtime) { Assert-Hash (Join-Path $installDir $media.name) $media.sha256 }
-    if ($CandidateVersion -eq '0.4.0') {
+    if ($stable) {
         $license = Join-Path $PSScriptRoot '../../tools/ffmpeg-lgpl-v3.txt'
         Assert-Hash (Join-Path $installDir 'media/LICENSE.txt') (Get-FileHash -LiteralPath $license -Algorithm SHA256).Hash
     }
@@ -316,8 +412,8 @@ try {
     $checks[$phase] = 'PASS'
 
     $phase = 'candidate startup'
-    Test-Startup $phase -InstallerRestart:$expectInstallerRestart
-    Assert-Fixture
+    Test-Startup $phase -InstallerRestart:($expectInstallerRestart -or $liveUpdate)
+    Assert-Fixture -Candidate
     $phase = 'uninstall and data retention'
     Invoke-CheckedExe $uninstaller @('/S') 'silent uninstall' 120
     # NSIS launches a temporary uninstaller. Its file deletion precedes registry

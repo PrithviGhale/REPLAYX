@@ -55,7 +55,17 @@ After approval, upload the separate QA ZIP to an unpublished QA draft and dispat
 
 Use the verified 0.4.0 installer pinned in the release policy. Sign its exact bytes with the existing Tauri key and verify the detached signature before staging. Invoke the asset staging script with `-AllowUnsigned040` and dispatch the matrix with `allow_unsigned_040=true`. The exception verifies the unsigned status and exact hashes of setup, the app and worker. It applies only to 0.4.0. Keep the GitHub release in draft until final approval and disclose the Windows signing status and SHA-256 checksums.
 
-### SignPath Foundation for 0.4.1
+### One-time unsigned 0.4.1 exception
+
+0.4.1 is a small compatibility patch on 0.4.0. On December 3, 2026 the owner approved a second unsigned exception, limited to this version. No trusted code-signing identity was available without payment or enrollment: SignPath Foundation needs an approved application, and Microsoft Artifact Signing needs a paid Azure subscription.
+
+- **Scope.** `-AllowUnsigned041` in `release-authenticode.ps1`, `updater-manifest.ps1`, `prepare-stable-assets.ps1` and `installer-qa/check.ps1`. It accepts only version 0.4.1, and only the pinned SHA-256 of its installer, app and worker. Every other version still needs timestamped Authenticode.
+- **Unchanged.** In-app updates still verify the version-bound Tauri signature.
+- **Process.** As for 0.4.0, see [Patch updates](PATCH_UPDATES.md).
+
+Sign later releases. Don't widen this exception.
+
+### SignPath Foundation for a later release
 
 After approval, connect the project to GitHub as a trusted build system and use the approved project, artifact configuration and release signing policy. Give the protected signing runner its SignPath API token through the approved secrets channel. Use the official GitHub integration to submit artifacts produced by the versioned workflow, using their GitHub artifact IDs.
 

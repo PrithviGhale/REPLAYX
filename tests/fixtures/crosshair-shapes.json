@@ -89,6 +89,7 @@
       "preset": "classic",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -183,6 +184,7 @@
       "preset": "classic",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -277,6 +279,7 @@
       "preset": "classic",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -371,6 +374,7 @@
       "preset": "classic",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -436,6 +440,7 @@
       "preset": "classic",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -488,6 +493,7 @@
       "preset": "dot",
       "rotation": 0.0,
       "shape": "dot",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -540,6 +546,7 @@
       "preset": "dot",
       "rotation": 0.0,
       "shape": "dot",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -592,6 +599,7 @@
       "preset": "dot",
       "rotation": 0.0,
       "shape": "dot",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -644,6 +652,7 @@
       "preset": "dot",
       "rotation": 0.0,
       "shape": "dot",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -688,6 +697,7 @@
       "preset": "dot",
       "rotation": 0.0,
       "shape": "dot",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -796,6 +806,7 @@
       "preset": "cross-dot",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -904,6 +915,7 @@
       "preset": "cross-dot",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -1012,6 +1024,7 @@
       "preset": "cross-dot",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -1120,6 +1133,7 @@
       "preset": "cross-dot",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -1192,6 +1206,7 @@
       "preset": "cross-dot",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -1286,6 +1301,7 @@
       "preset": "precision",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -1380,6 +1396,7 @@
       "preset": "precision",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -1474,6 +1491,7 @@
       "preset": "precision",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -1568,6 +1586,7 @@
       "preset": "precision",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -1633,6 +1652,7 @@
       "preset": "precision",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -1695,6 +1715,7 @@
       "preset": "circle",
       "rotation": 0.0,
       "shape": "circle",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -1757,6 +1778,7 @@
       "preset": "circle",
       "rotation": 0.0,
       "shape": "circle",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -1819,6 +1841,7 @@
       "preset": "circle",
       "rotation": 0.0,
       "shape": "circle",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -1881,6 +1904,7 @@
       "preset": "circle",
       "rotation": 0.0,
       "shape": "circle",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -1930,6 +1954,7 @@
       "preset": "circle",
       "rotation": 0.0,
       "shape": "circle",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -2010,6 +2035,7 @@
       "preset": "t",
       "rotation": 0.0,
       "shape": "t",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -2090,6 +2116,7 @@
       "preset": "t",
       "rotation": 0.0,
       "shape": "t",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -2170,6 +2197,7 @@
       "preset": "t",
       "rotation": 0.0,
       "shape": "t",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -2250,6 +2278,7 @@
       "preset": "t",
       "rotation": 0.0,
       "shape": "t",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -2308,6 +2337,7 @@
       "preset": "t",
       "rotation": 0.0,
       "shape": "t",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -2402,6 +2432,7 @@
       "preset": "micro",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -2496,6 +2527,7 @@
       "preset": "micro",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -2590,6 +2622,7 @@
       "preset": "micro",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -2684,6 +2717,7 @@
       "preset": "micro",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -2749,6 +2783,7 @@
       "preset": "micro",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -2843,6 +2878,7 @@
       "preset": "bold",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 4.0,
       "visibility": "game"
     }
@@ -2937,6 +2973,7 @@
       "preset": "bold",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 4.0,
       "visibility": "game"
     }
@@ -3031,6 +3068,7 @@
       "preset": "bold",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 4.0,
       "visibility": "game"
     }
@@ -3125,6 +3163,7 @@
       "preset": "bold",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 4.0,
       "visibility": "game"
     }
@@ -3190,6 +3229,7 @@
       "preset": "bold",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 4.0,
       "visibility": "game"
     }
@@ -3284,6 +3324,7 @@
       "preset": "wide",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -3378,6 +3419,7 @@
       "preset": "wide",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -3472,6 +3514,7 @@
       "preset": "wide",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -3566,6 +3609,7 @@
       "preset": "wide",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -3631,6 +3675,7 @@
       "preset": "wide",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -3725,6 +3770,7 @@
       "preset": "sniper",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -3819,6 +3865,7 @@
       "preset": "sniper",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -3913,6 +3960,7 @@
       "preset": "sniper",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -4007,6 +4055,7 @@
       "preset": "sniper",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -4072,6 +4121,7 @@
       "preset": "sniper",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -4278,6 +4328,7 @@
       "preset": "x",
       "rotation": 45.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -4484,6 +4535,7 @@
       "preset": "x",
       "rotation": 45.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -4690,6 +4742,7 @@
       "preset": "x",
       "rotation": 45.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -4896,6 +4949,7 @@
       "preset": "x",
       "rotation": 45.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -5017,6 +5071,7 @@
       "preset": "x",
       "rotation": 45.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -5265,6 +5320,7 @@
       "preset": "x-dot",
       "rotation": 45.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -5513,6 +5569,7 @@
       "preset": "x-dot",
       "rotation": 45.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -5761,6 +5818,7 @@
       "preset": "x-dot",
       "rotation": 45.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -6009,6 +6067,7 @@
       "preset": "x-dot",
       "rotation": 45.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -6151,6 +6210,7 @@
       "preset": "x-dot",
       "rotation": 45.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -6255,6 +6315,7 @@
       "preset": "scope",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -6359,6 +6420,7 @@
       "preset": "scope",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -6463,6 +6525,7 @@
       "preset": "scope",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -6567,6 +6630,7 @@
       "preset": "scope",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -6637,6 +6701,7 @@
       "preset": "scope",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 1.0,
       "visibility": "game"
     }
@@ -6683,6 +6748,7 @@
       "preset": "round-dot",
       "rotation": 0.0,
       "shape": "dot",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -6729,6 +6795,7 @@
       "preset": "round-dot",
       "rotation": 0.0,
       "shape": "dot",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -6775,6 +6842,7 @@
       "preset": "round-dot",
       "rotation": 0.0,
       "shape": "dot",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -6821,6 +6889,7 @@
       "preset": "round-dot",
       "rotation": 0.0,
       "shape": "dot",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -6862,6 +6931,7 @@
       "preset": "round-dot",
       "rotation": 0.0,
       "shape": "dot",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -6970,6 +7040,7 @@
       "preset": "box",
       "rotation": 0.0,
       "shape": "square",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -7078,6 +7149,7 @@
       "preset": "box",
       "rotation": 0.0,
       "shape": "square",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -7186,6 +7258,7 @@
       "preset": "box",
       "rotation": 0.0,
       "shape": "square",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -7294,6 +7367,7 @@
       "preset": "box",
       "rotation": 0.0,
       "shape": "square",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -7366,6 +7440,7 @@
       "preset": "box",
       "rotation": 0.0,
       "shape": "square",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -7488,6 +7563,7 @@
       "preset": "chevron",
       "rotation": 0.0,
       "shape": "chevron",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -7610,6 +7686,7 @@
       "preset": "chevron",
       "rotation": 0.0,
       "shape": "chevron",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -7732,6 +7809,7 @@
       "preset": "chevron",
       "rotation": 0.0,
       "shape": "chevron",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -7854,6 +7932,7 @@
       "preset": "chevron",
       "rotation": 0.0,
       "shape": "chevron",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -7933,6 +8012,7 @@
       "preset": "chevron",
       "rotation": 0.0,
       "shape": "chevron",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -8041,6 +8121,7 @@
       "preset": "classic",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 10.0,
       "visibility": "game"
     }
@@ -8149,6 +8230,7 @@
       "preset": "classic",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 10.0,
       "visibility": "game"
     }
@@ -8221,6 +8303,7 @@
       "preset": "classic",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 3.0,
       "visibility": "game"
     }
@@ -8293,6 +8376,7 @@
       "preset": "classic",
       "rotation": 0.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 3.0,
       "visibility": "game"
     }
@@ -8341,6 +8425,7 @@
       "preset": "classic",
       "rotation": 0.0,
       "shape": "circle",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -8389,6 +8474,7 @@
       "preset": "classic",
       "rotation": 0.0,
       "shape": "circle",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -8529,6 +8615,7 @@
       "preset": "classic",
       "rotation": 30.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -8669,6 +8756,7 @@
       "preset": "classic",
       "rotation": 30.0,
       "shape": "cross",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -8759,6 +8847,7 @@
       "preset": "classic",
       "rotation": 90.0,
       "shape": "t",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -8849,6 +8938,7 @@
       "preset": "classic",
       "rotation": 90.0,
       "shape": "t",
+      "show_in_capture": true,
       "thickness": 2.0,
       "visibility": "game"
     }
@@ -9055,6 +9145,7 @@
       "preset": "classic",
       "rotation": 45.0,
       "shape": "square",
+      "show_in_capture": true,
       "thickness": 3.0,
       "visibility": "game"
     }
@@ -9261,6 +9352,7 @@
       "preset": "classic",
       "rotation": 45.0,
       "shape": "square",
+      "show_in_capture": true,
       "thickness": 3.0,
       "visibility": "game"
     }

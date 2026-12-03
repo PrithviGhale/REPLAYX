@@ -27,7 +27,7 @@ export const TOUR: TourStep[] = [
   { id: 'voice', page: 'audio', target: 'voice-enhancer', title: 'Voice Enhancer and Test mic',
     body: () => 'Choose how your voice is cleaned up and removes background noise. Use Test mic to hear yourself live, or Compare to hear the difference.' },
   { id: 'overlay', page: 'settings', target: 'overlay', title: 'Status overlay',
-    body: () => 'Small icons in a corner show Instant Replay, your mic and recording. You see them while playing; they never appear in clips.' },
+    body: () => 'Small icons in a corner show Instant Replay, your mic and recording. You see them while playing. Choose here whether screen capture shows them.' },
   { id: 'clips', page: 'clips', target: 'nav-clips', title: 'Your clips',
     body: () => 'Every replay and recording lands here, sorted by game. Play, rename, export to MP4 or delete them.' },
   { id: 'games', page: 'games', target: 'nav-games', title: 'Games library',

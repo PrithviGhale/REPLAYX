@@ -1897,6 +1897,8 @@ fn crosshair_capture_test(args: &[String]) -> Result<()> {
         color: "#FF00FF".into(),
         thickness: 4.0,
         length: 20.0,
+        // The private mode: hidden from every capture.
+        show_in_capture: false,
         ..Default::default()
     };
     let overlay = CrosshairOverlay::default();

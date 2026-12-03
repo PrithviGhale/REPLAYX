@@ -1,5 +1,10 @@
 # Known limitations
 
+## 0.4.1
+
+- **Crosshair in clips and streams.** With "Show in clips and streams" on (the default), the crosshair is captured with the screen: REPLAYX display recordings and full-screen sharing include it. Capturing a single window or game never includes it (REPLAYX's Window source, Discord game streaming, OBS Game Capture). Windows offers one visibility for every capture, so it can't appear in REPLAYX clips while staying out of a stream.
+- **Hidden from capture pauses NVIDIA.** Turning the crosshair's capture setting off, or turning on "Hide from screen capture" for the status overlay, makes NVIDIA's overlay, Instant Replay and recording pause while such a window is on screen.
+
 ## 0.4.0
 
 - **Native V2** is experimental and supports compatible 1080p60 hardware H.264 setups. Intel Quick Sync and NVIDIA on the RTX-driven external display passed generated encoding tests and earlier physical capture. NVIDIA Media Foundation activation on the Intel-driven layout remains unresolved. FFmpeg is the default and the fallback. Native Radeon has yet to be validated on actual Radeon hardware.

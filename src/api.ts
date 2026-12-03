@@ -49,6 +49,9 @@ export type OverlayPosition = 'bottom-right' | 'bottom-left' | 'top-right' | 'to
 export type OverlaySettings = {
   enabled: boolean; position: OverlayPosition; opacity: number; show_replay: boolean; show_mic: boolean;
   show_recording: boolean; show_timer: boolean;
+  /** Keep the status icons and notifications out of screen capture (NVIDIA
+   * then treats them as protected content). */
+  hide_from_capture: boolean;
 };
 export type PlaytimeSettings = { enabled: boolean; paused: boolean; idle_minutes: number; excluded: string[] };
 export type PlaySession = { id: string; game: string; start: number; seconds: number; source: string };
@@ -202,7 +205,7 @@ export const previewSettings: Settings = {
   recording_hotkey: 'Control+Shift+F9', mute_hotkey: 'Control+Shift+M', pause_hotkey: 'Control+Shift+F8', window_hotkey: 'Control+Shift+F11',
   close_to_tray: true, diagnostics: false, check_updates: false, gpu_scaling: true, capture_api: 'dda', audio_bitrate_kbps: 192,
   launch_at_startup: false, organize_by_game: true, game_mappings: [], game_notifications: true, settings_version: 6, scale_policy: 'smooth',
-  overlay: { enabled: true, position: 'bottom-right', opacity: 90, show_replay: true, show_mic: true, show_recording: true, show_timer: false },
+  overlay: { enabled: true, position: 'bottom-right', opacity: 90, show_replay: true, show_mic: true, show_recording: true, show_timer: false, hide_from_capture: false },
   playtime: { enabled: true, paused: false, idle_minutes: 15, excluded: [] }, capture_notices: true,
   updates: { auto_check: true, interval_hours: 6, auto_download: false, auto_install: false, notify: true, idle_minutes: 5 },
   tray_hint_shown: false, tour_done: false, voice_presets: [],
